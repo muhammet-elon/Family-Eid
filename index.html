@@ -475,22 +475,28 @@
   </footer>
 </div>
 
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
 <script>
+// Firebase config
+firebase.initializeApp({
+  apiKey: "AIzaSyAF-gi-2eiRNQ-ZHAfq1FUTVP0T25_uEtg",
+  authDomain: "eid-family.firebaseapp.com",
+  databaseURL: "https://eid-family-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "eid-family",
+  storageBucket: "eid-family.firebasestorage.app",
+  messagingSenderId: "755796335502",
+  appId: "1:755796335502:web:657262bf1df7e95ca422df"
+});
+
+const db = firebase.database();
+const stateRef = db.ref('lootjes');
+
 const FAMILY = ['Yusuf','Dilara','Aynur','Sadi','Muhammet','Valerie','Huseyin','Betul'];
 
-// State: persisted in localStorage
-function getState() {
-  try {
-    const s = JSON.parse(localStorage.getItem('eidLootjes') || '{}');
-    return {
-      assignments: s.assignments || {},  // { drawer: drawnName }
-      taken: s.taken || []               // names already drawn
-    };
-  } catch { return { assignments: {}, taken: [] }; }
-}
-function saveState(state) {
-  localStorage.setItem('eidLootjes', JSON.stringify(state));
-}
+let currentState = { assignments: {}, taken: [] };
 
 const select = document.getElementById('personSelect');
 const shuffleBtn = document.getElementById('shuffleBtn');
@@ -498,14 +504,18 @@ const resultArea = document.getElementById('resultArea');
 const shuffleOverlay = document.getElementById('shuffleOverlay');
 const shuffleText = document.getElementById('shuffleText');
 
-function init() {
-  const state = getState();
-  buildSelect(state);
-  generateStars();
-}
+// Listen to Firebase for real-time updates
+stateRef.on('value', (snapshot) => {
+  const data = snapshot.val();
+  currentState = {
+    assignments: (data && data.assignments) || {},
+    taken: (data && data.taken) || []
+  };
+  buildSelect(currentState);
+});
 
 function buildSelect(state) {
-  // People who haven't drawn yet
+  const previousValue = select.value;
   select.innerHTML = '<option value="" disabled selected>— Selecteer je naam —</option>';
   FAMILY.forEach(name => {
     if (!state.assignments[name]) {
@@ -515,51 +525,70 @@ function buildSelect(state) {
       select.appendChild(opt);
     }
   });
+  // Restore selection if still valid
+  if (previousValue && !state.assignments[previousValue]) {
+    select.value = previousValue;
+  }
 }
 
 function getAvailable(state, drawer) {
-  // Names not yet taken and not the drawer themselves
   return FAMILY.filter(n => !state.taken.includes(n) && n !== drawer);
 }
 
 select.addEventListener('change', () => {
-  const state = getState();
   const drawer = select.value;
-  const available = getAvailable(state, drawer);
-
-  // Edge case: only one person left to draw and the only available is themselves
-  // This shouldn't happen with proper logic but just in case
+  const available = getAvailable(currentState, drawer);
   shuffleBtn.disabled = !drawer || available.length === 0;
   resultArea.innerHTML = '';
 });
 
 shuffleBtn.addEventListener('click', () => {
-  const state = getState();
   const drawer = select.value;
   if (!drawer) return;
 
-  let available = getAvailable(state, drawer);
-  if (available.length === 0) return;
+  // Use a Firebase transaction to prevent race conditions
+  stateRef.transaction((data) => {
+    if (!data) data = { assignments: {}, taken: [] };
+    if (!data.assignments) data.assignments = {};
+    if (!data.taken) data.taken = [];
 
-  // Smart check: if there are exactly 2 people left to draw (including this person),
-  // and the other person can only get the remaining name, ensure no deadlock
-  const peopleLeftToDraw = FAMILY.filter(n => !state.assignments[n]);
-  if (peopleLeftToDraw.length === 2) {
-    // This person and one other. The other person must be able to draw someone too.
-    const otherDrawer = peopleLeftToDraw.find(n => n !== drawer);
-    const availableForOther = FAMILY.filter(n => !state.taken.includes(n) && n !== otherDrawer);
+    // Already drawn?
+    if (data.assignments[drawer]) return data;
 
-    // If we pick a certain name, check that the other person still has options
-    const safeChoices = available.filter(choice => {
-      const remainingAfter = FAMILY.filter(n =>
-        !state.taken.includes(n) && n !== choice && n !== otherDrawer
-      );
-      return remainingAfter.length > 0;
-    });
-    if (safeChoices.length > 0) available = safeChoices;
-  }
+    let available = FAMILY.filter(n => !data.taken.includes(n) && n !== drawer);
+    if (available.length === 0) return data;
 
-  // Shuffle animation
+    // Deadlock prevention for last 2 drawers
+    const peopleLeftToDraw = FAMILY.filter(n => !data.assignments[n]);
+    if (peopleLeftToDraw.length === 2) {
+      const otherDrawer = peopleLeftToDraw.find(n => n !== drawer);
+      const safeChoices = available.filter(choice => {
+        return FAMILY.filter(n => !data.taken.includes(n) && n !== choice && n !== otherDrawer).length > 0;
+      });
+      if (safeChoices.length > 0) available = safeChoices;
+    }
+
+    const chosen = available[Math.floor(Math.random() * available.length)];
+    data.assignments[drawer] = chosen;
+    data.taken.push(chosen);
+    return data;
+  }, (error, committed, snapshot) => {
+    if (error || !committed) {
+      shuffleOverlay.classList.remove('active');
+      shuffleBtn.disabled = false;
+      return;
+    }
+    const finalData = snapshot.val();
+    const chosen = finalData.assignments[drawer];
+
+    setTimeout(() => {
+      shuffleOverlay.classList.remove('active');
+      showResult(drawer, chosen, finalData);
+      launchConfetti();
+    }, 400);
+  });
+
+  // Shuffle animation while transaction runs
   shuffleBtn.disabled = true;
   shuffleOverlay.classList.add('active');
 
@@ -568,29 +597,12 @@ shuffleBtn.addEventListener('click', () => {
   const interval = setInterval(() => {
     shuffleText.textContent = FAMILY[Math.floor(Math.random() * FAMILY.length)];
     count++;
-    if (count >= totalFlips) {
-      clearInterval(interval);
-
-      // Pick random
-      const chosen = available[Math.floor(Math.random() * available.length)];
-
-      // Save
-      state.assignments[drawer] = chosen;
-      state.taken.push(chosen);
-      saveState(state);
-
-      setTimeout(() => {
-        shuffleOverlay.classList.remove('active');
-        showResult(drawer, chosen);
-        buildSelect(state);
-        launchConfetti();
-      }, 400);
-    }
+    if (count >= totalFlips) clearInterval(interval);
   }, 100);
 });
 
-function showResult(drawer, chosen) {
-  const allDone = Object.keys(getState().assignments).length === FAMILY.length;
+function showResult(drawer, chosen, data) {
+  const allDone = Object.keys(data.assignments || {}).length === FAMILY.length;
 
   resultArea.innerHTML = `
     <div class="result-reveal">
@@ -648,7 +660,7 @@ function generateStars() {
   }
 }
 
-init();
+generateStars();
 </script>
 </body>
 </html>
