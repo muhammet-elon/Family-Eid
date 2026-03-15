@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eid Lootjes Trekken 🌙</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --emerald: #0d6b4e;
+    --emerald-deep: #064a35;
+    --gold: #d4a843;
+    --gold-light: #f0d68a;
+    --gold-glow: #e8c55a;
+    --cream: #faf5eb;
+    --dark: #1a1a2e;
+    --plum: #2d1b3d;
+    --rose: #c9536e;
+    --white: #ffffff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Quicksand', sans-serif;
+    background: var(--dark);
+    min-height: 100vh;
+    overflow-x: hidden;
+    color: var(--cream);
+  }
+
+  /* Starry background */
+  .stars {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+  }
+  .star {
+    position: absolute;
+    width: 2px; height: 2px;
+    background: var(--gold-light);
+    border-radius: 50%;
+    animation: twinkle 3s infinite alternate;
+  }
+  @keyframes twinkle {
+    0% { opacity: 0.2; transform: scale(1); }
+    100% { opacity: 1; transform: scale(1.5); }
+  }
+
+  /* Geometric pattern overlay */
+  .pattern-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    opacity: 0.04; pointer-events: none; z-index: 0;
+    background-image:
+      repeating-conic-gradient(var(--gold) 0% 25%, transparent 0% 50%)
+      ;
+    background-size: 60px 60px;
+  }
+
+  .container {
+    position: relative; z-index: 1;
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 20px;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-top: 30px;
+    margin-bottom: 10px;
+    animation: fadeDown 1s ease-out;
+  }
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .crescent-star {
+    font-size: 52px;
+    margin-bottom: 8px;
+    filter: drop-shadow(0 0 20px rgba(212,168,67,0.6));
+    animation: glow 2s ease-in-out infinite alternate;
+  }
+  @keyframes glow {
+    from { filter: drop-shadow(0 0 15px rgba(212,168,67,0.4)); }
+    to { filter: drop-shadow(0 0 30px rgba(212,168,67,0.8)); }
+  }
+
+  .title {
+    font-family: 'Amiri', serif;
+    font-size: 2.6rem;
+    font-weight: 700;
+    color: var(--gold);
+    text-shadow: 0 0 40px rgba(212,168,67,0.3);
+    line-height: 1.2;
+  }
+  .subtitle {
+    font-family: 'Quicksand', sans-serif;
+    font-size: 1rem;
+    color: var(--gold-light);
+    opacity: 0.8;
+    margin-top: 6px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* Decorative divider */
+  .divider {
+    display: flex; align-items: center; gap: 12px;
+    margin: 20px 0;
+    width: 100%;
+    max-width: 400px;
+  }
+  .divider::before, .divider::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .divider-icon { color: var(--gold); font-size: 18px; }
+
+  /* Photo frames */
+  .photos {
+    display: flex; gap: 16px;
+    margin-bottom: 24px;
+    animation: fadeUp 1s ease-out 0.3s both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .photo-frame {
+    width: 140px; height: 140px;
+    border-radius: 16px;
+    border: 3px solid var(--gold);
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(212,168,67,0.2), inset 0 0 20px rgba(0,0,0,0.2);
+    position: relative;
+    transition: transform 0.3s;
+  }
+  .photo-frame:hover { transform: scale(1.05) rotate(1deg); }
+  .photo-frame img {
+    width: 100%; height: 100%; object-fit: cover;
+  }
+  .photo-frame::after {
+    content: '';
+    position: absolute; inset: 0;
+    border-radius: 14px;
+    box-shadow: inset 0 0 30px rgba(0,0,0,0.3);
+    pointer-events: none;
+  }
+
+  /* Main card */
+  .card {
+    background: linear-gradient(135deg, rgba(13,107,78,0.25), rgba(45,27,61,0.35));
+    border: 1.5px solid rgba(212,168,67,0.3);
+    border-radius: 24px;
+    padding: 36px 32px;
+    width: 100%;
+    max-width: 500px;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 80px rgba(13,107,78,0.1);
+    animation: fadeUp 1s ease-out 0.5s both;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute; top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(ellipse at center, rgba(212,168,67,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .card-title {
+    font-family: 'Amiri', serif;
+    font-size: 1.4rem;
+    color: var(--gold);
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  /* Dropdown */
+  .select-wrapper {
+    position: relative;
+    margin-bottom: 24px;
+  }
+  .select-wrapper label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--gold-light);
+    margin-bottom: 8px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  select {
+    width: 100%;
+    padding: 14px 18px;
+    background: rgba(26,26,46,0.7);
+    border: 1.5px solid rgba(212,168,67,0.4);
+    border-radius: 12px;
+    color: var(--cream);
+    font-family: 'Quicksand', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23d4a843' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  select:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 20px rgba(212,168,67,0.2);
+  }
+  select option {
+    background: var(--dark);
+    color: var(--cream);
+  }
+
+  /* Shuffle button */
+  .btn-shuffle {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--emerald), var(--emerald-deep));
+    border: 2px solid var(--gold);
+    border-radius: 14px;
+    color: var(--gold);
+    font-family: 'Amiri', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+    letter-spacing: 1px;
+  }
+  .btn-shuffle:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(13,107,78,0.4), 0 0 20px rgba(212,168,67,0.2);
+    background: linear-gradient(135deg, #0e7d5b, var(--emerald));
+  }
+  .btn-shuffle:active:not(:disabled) {
+    transform: translateY(0);
+  }
+  .btn-shuffle:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .btn-shuffle .sparkle {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  /* Result area */
+  .result-area {
+    margin-top: 28px;
+    text-align: center;
+    min-height: 60px;
+  }
+  .result-hidden { display: none; }
+
+  .result-reveal {
+    animation: revealPop 0.6s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes revealPop {
+    from { opacity: 0; transform: scale(0.5) rotate(-5deg); }
+    to { opacity: 1; transform: scale(1) rotate(0); }
+  }
+
+  .result-name {
+    font-family: 'Amiri', serif;
+    font-size: 2.8rem;
+    font-weight: 700;
+    color: var(--gold);
+    text-shadow: 0 0 40px rgba(212,168,67,0.5);
+    margin: 10px 0;
+  }
+  .result-label {
+    font-size: 0.9rem;
+    color: var(--gold-light);
+    opacity: 0.7;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+  .result-emoji {
+    font-size: 2.2rem;
+    margin-top: 6px;
+  }
+
+  .save-notice {
+    margin-top: 18px;
+    padding: 14px 20px;
+    background: rgba(212,168,67,0.12);
+    border: 1px solid rgba(212,168,67,0.25);
+    border-radius: 12px;
+    font-size: 0.88rem;
+    color: var(--gold-light);
+    line-height: 1.5;
+    animation: fadeUp 0.5s ease-out 0.3s both;
+  }
+  .save-notice strong { color: var(--gold); }
+
+
+
+  /* Shuffle animation overlay */
+  .shuffle-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    z-index: 100;
+    background: rgba(26,26,46,0.85);
+    backdrop-filter: blur(10px);
+    justify-content: center; align-items: center;
+    flex-direction: column;
+  }
+  .shuffle-overlay.active {
+    display: flex;
+    animation: fadeIn 0.3s;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; } to { opacity: 1; }
+  }
+  .shuffle-names {
+    font-family: 'Amiri', serif;
+    font-size: 3.5rem;
+    font-weight: 700;
+    color: var(--gold);
+    text-shadow: 0 0 50px rgba(212,168,67,0.6);
+    animation: shufflePulse 0.15s infinite;
+  }
+  @keyframes shufflePulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+  }
+  .shuffle-label {
+    color: var(--gold-light);
+    font-size: 1rem;
+    margin-top: 16px;
+    opacity: 0.7;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  /* Lantern decorations */
+  .lantern {
+    position: fixed;
+    font-size: 32px;
+    opacity: 0.15;
+    pointer-events: none;
+    z-index: 0;
+    animation: lanternSway 4s ease-in-out infinite alternate;
+  }
+  @keyframes lanternSway {
+    from { transform: rotate(-5deg); }
+    to { transform: rotate(5deg); }
+  }
+
+  /* Confetti */
+  .confetti-piece {
+    position: fixed;
+    width: 10px; height: 10px;
+    z-index: 200;
+    pointer-events: none;
+    animation: confettiFall 3s ease-out forwards;
+  }
+  @keyframes confettiFall {
+    0% { opacity: 1; transform: translateY(0) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(100vh) rotate(720deg); }
+  }
+
+  /* Footer */
+  .footer {
+    margin-top: auto;
+    padding: 30px 0 20px;
+    text-align: center;
+    opacity: 0.4;
+    font-size: 0.75rem;
+    color: var(--gold-light);
+  }
+
+  /* All drawn message */
+  .all-drawn {
+    text-align: center;
+    padding: 24px;
+    animation: fadeUp 0.5s ease-out;
+  }
+  .all-drawn-emoji { font-size: 3rem; margin-bottom: 10px; }
+  .all-drawn-text {
+    font-family: 'Amiri', serif;
+    font-size: 1.6rem;
+    color: var(--gold);
+  }
+  .all-drawn-sub {
+    color: var(--gold-light);
+    opacity: 0.7;
+    margin-top: 6px;
+    font-size: 0.9rem;
+  }
+
+  @media (max-width: 500px) {
+    .title { font-size: 2rem; }
+    .photo-frame { width: 110px; height: 110px; }
+    .card { padding: 28px 20px; }
+    .result-name { font-size: 2.2rem; }
+    .shuffle-names { font-size: 2.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Stars -->
+<div class="stars" id="stars"></div>
+<div class="pattern-overlay"></div>
+
+<!-- Lantern decorations -->
+<div class="lantern" style="top:10%;left:5%;">🏮</div>
+<div class="lantern" style="top:30%;right:3%;animation-delay:1s;">🏮</div>
+<div class="lantern" style="top:60%;left:2%;animation-delay:2s;">🏮</div>
+<div class="lantern" style="top:75%;right:6%;animation-delay:0.5s;">🏮</div>
+
+<!-- Shuffle overlay -->
+<div class="shuffle-overlay" id="shuffleOverlay">
+  <div class="shuffle-names" id="shuffleText">...</div>
+  <div class="shuffle-label">Lootje trekken...</div>
+</div>
+
+<div class="container">
+  <header class="header">
+    <div class="crescent-star">☪️</div>
+    <h1 class="title">Eid Lootjes Trekken</h1>
+    <p class="subtitle">Cadeautjes Uitdelen</p>
+  </header>
+
+  <div class="divider"><span class="divider-icon">✦</span></div>
+
+  <div class="photos">
+    <div class="photo-frame">
+      <img src="family.png" alt="Family photo">
+    </div>
+    <div class="photo-frame">
+      <img src="imamcat.png" alt="Imam Cat">
+    </div>
+  </div>
+
+  <!-- Main card -->
+  <div class="card" id="mainCard">
+    <div class="card-title">Wie ben jij?</div>
+
+    <div class="select-wrapper">
+      <label for="personSelect">Kies je naam</label>
+      <select id="personSelect">
+        <option value="" disabled selected>— Selecteer je naam —</option>
+      </select>
+    </div>
+
+    <button class="btn-shuffle" id="shuffleBtn" disabled>
+      🌙 Trek je Lootje 🌙
+    </button>
+
+    <div class="result-area" id="resultArea">
+      <!-- Result injected here -->
+    </div>
+  </div>
+
+
+
+  <footer class="footer">
+    Eid Mubarak! 🌙 Met liefde gemaakt voor de familie
+  </footer>
+</div>
+
+<script>
+const FAMILY = ['Yusuf','Dilara','Aynur','Sadi','Muhammet','Valerie','Huseyin','Betul'];
+
+// State: persisted in localStorage
+function getState() {
+  try {
+    const s = JSON.parse(localStorage.getItem('eidLootjes') || '{}');
+    return {
+      assignments: s.assignments || {},  // { drawer: drawnName }
+      taken: s.taken || []               // names already drawn
+    };
+  } catch { return { assignments: {}, taken: [] }; }
+}
+function saveState(state) {
+  localStorage.setItem('eidLootjes', JSON.stringify(state));
+}
+
+const select = document.getElementById('personSelect');
+const shuffleBtn = document.getElementById('shuffleBtn');
+const resultArea = document.getElementById('resultArea');
+const shuffleOverlay = document.getElementById('shuffleOverlay');
+const shuffleText = document.getElementById('shuffleText');
+
+function init() {
+  const state = getState();
+  buildSelect(state);
+  generateStars();
+}
+
+function buildSelect(state) {
+  // People who haven't drawn yet
+  select.innerHTML = '<option value="" disabled selected>— Selecteer je naam —</option>';
+  FAMILY.forEach(name => {
+    if (!state.assignments[name]) {
+      const opt = document.createElement('option');
+      opt.value = name;
+      opt.textContent = name;
+      select.appendChild(opt);
+    }
+  });
+}
+
+function getAvailable(state, drawer) {
+  // Names not yet taken and not the drawer themselves
+  return FAMILY.filter(n => !state.taken.includes(n) && n !== drawer);
+}
+
+select.addEventListener('change', () => {
+  const state = getState();
+  const drawer = select.value;
+  const available = getAvailable(state, drawer);
+
+  // Edge case: only one person left to draw and the only available is themselves
+  // This shouldn't happen with proper logic but just in case
+  shuffleBtn.disabled = !drawer || available.length === 0;
+  resultArea.innerHTML = '';
+});
+
+shuffleBtn.addEventListener('click', () => {
+  const state = getState();
+  const drawer = select.value;
+  if (!drawer) return;
+
+  let available = getAvailable(state, drawer);
+  if (available.length === 0) return;
+
+  // Smart check: if there are exactly 2 people left to draw (including this person),
+  // and the other person can only get the remaining name, ensure no deadlock
+  const peopleLeftToDraw = FAMILY.filter(n => !state.assignments[n]);
+  if (peopleLeftToDraw.length === 2) {
+    // This person and one other. The other person must be able to draw someone too.
+    const otherDrawer = peopleLeftToDraw.find(n => n !== drawer);
+    const availableForOther = FAMILY.filter(n => !state.taken.includes(n) && n !== otherDrawer);
+
+    // If we pick a certain name, check that the other person still has options
+    const safeChoices = available.filter(choice => {
+      const remainingAfter = FAMILY.filter(n =>
+        !state.taken.includes(n) && n !== choice && n !== otherDrawer
+      );
+      return remainingAfter.length > 0;
+    });
+    if (safeChoices.length > 0) available = safeChoices;
+  }
+
+  // Shuffle animation
+  shuffleBtn.disabled = true;
+  shuffleOverlay.classList.add('active');
+
+  let count = 0;
+  const totalFlips = 20;
+  const interval = setInterval(() => {
+    shuffleText.textContent = FAMILY[Math.floor(Math.random() * FAMILY.length)];
+    count++;
+    if (count >= totalFlips) {
+      clearInterval(interval);
+
+      // Pick random
+      const chosen = available[Math.floor(Math.random() * available.length)];
+
+      // Save
+      state.assignments[drawer] = chosen;
+      state.taken.push(chosen);
+      saveState(state);
+
+      setTimeout(() => {
+        shuffleOverlay.classList.remove('active');
+        showResult(drawer, chosen);
+        buildSelect(state);
+        launchConfetti();
+      }, 400);
+    }
+  }, 100);
+});
+
+function showResult(drawer, chosen) {
+  const allDone = Object.keys(getState().assignments).length === FAMILY.length;
+
+  resultArea.innerHTML = `
+    <div class="result-reveal">
+      <div class="result-label">Jij koopt een cadeau voor</div>
+      <div class="result-name">${chosen}</div>
+      <div class="result-emoji">🎁🌙✨</div>
+      <div class="save-notice">
+        <strong>📸 Maak een screenshot!</strong><br>
+        Sla dit resultaat op zodat je het niet vergeet. Vertel het aan niemand!
+      </div>
+    </div>
+    ${allDone ? `
+      <div class="all-drawn" style="margin-top:24px;">
+        <div class="all-drawn-emoji">🎉🌙🎉</div>
+        <div class="all-drawn-text">Iedereen heeft getrokken!</div>
+        <div class="all-drawn-sub">Eid Mubarak! Veel plezier met de cadeautjes!</div>
+      </div>
+    ` : ''}
+  `;
+  shuffleBtn.disabled = true;
+}
+
+function launchConfetti() {
+  const colors = ['#d4a843','#0d6b4e','#c9536e','#f0d68a','#6dd9a8','#e08a9e'];
+  for (let i = 0; i < 50; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.top = '-10px';
+    el.style.background = colors[Math.floor(Math.random() * colors.length)];
+    el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    el.style.width = (6 + Math.random() * 8) + 'px';
+    el.style.height = (6 + Math.random() * 8) + 'px';
+    el.style.animationDuration = (2 + Math.random() * 2) + 's';
+    el.style.animationDelay = (Math.random() * 0.5) + 's';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 4000);
+  }
+}
+
+function generateStars() {
+  const container = document.getElementById('stars');
+  container.innerHTML = '';
+  for (let i = 0; i < 80; i++) {
+    const star = document.createElement('div');
+    star.className = 'star';
+    star.style.left = Math.random() * 100 + '%';
+    star.style.top = Math.random() * 100 + '%';
+    star.style.animationDelay = (Math.random() * 3) + 's';
+    star.style.animationDuration = (2 + Math.random() * 3) + 's';
+    const size = 1 + Math.random() * 2;
+    star.style.width = size + 'px';
+    star.style.height = size + 'px';
+    container.appendChild(star);
+  }
+}
+
+init();
+</script>
+</body>
+</html>
